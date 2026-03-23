@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MayabAI — Coming Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #0a0a0f;
+      --deep: #0f0e1a;
+      --jade: #2d6a4f;
+      --jade-light: #40916c;
+      --gold: #c9a84c;
+      --gold-light: #e2c27d;
+      --sand: #f5ede0;
+      --mist: rgba(245, 237, 224, 0.06);
+      --glow-jade: rgba(45, 106, 79, 0.3);
+      --glow-gold: rgba(201, 168, 76, 0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--obsidian);
+      color: var(--sand);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS BG ── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(45,106,79,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(201,168,76,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(15,14,26,0.9) 0%, transparent 100%),
+        linear-gradient(160deg, #0a0a0f 0%, #0f0e1a 40%, #0d1117 100%);
+    }
+
+    /* ── GLYPH PATTERN ── */
+    .glyphs {
+      position: fixed; inset: 0; z-index: 0;
+      opacity: 0.04;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(201,168,76,0.6) 60px),
+        repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(201,168,76,0.6) 60px);
+      background-size: 60px 60px;
+    }
+
+    /* Maya glyph dots at grid intersections */
+    .glyphs::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle 2px at 50% 50%, rgba(201,168,76,0.8) 100%, transparent 100%);
+      background-size: 60px 60px;
+      opacity: 0.5;
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    /* ── LANG TOGGLE ── */
+    .lang-toggle {
+      position: fixed; top: 2rem; right: 2rem;
+      display: flex; gap: 0.25rem;
+      z-index: 100;
+    }
+    .lang-btn {
+      background: none; border: 1px solid rgba(201,168,76,0.25);
+      color: rgba(245,237,224,0.4); font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem; font-weight: 400; letter-spacing: 0.15em;
+      padding: 0.4rem 0.75rem; cursor: pointer;
+      transition: all 0.3s ease; text-transform: uppercase;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      border-color: var(--gold); color: var(--gold-light);
+      background: rgba(201,168,76,0.06);
+    }
+
+    /* ── GLYPH MARK ── */
+    .glyph-mark {
+      width: 64px; height: 64px; margin-bottom: 2.5rem;
+      opacity: 0; animation: fadeUp 1s 0.2s ease forwards;
+    }
+
+    /* ── LOGO ── */
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 12vw, 8rem);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--sand) 0%, var(--gold-light) 40%, var(--jade-light) 80%, var(--sand) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0; animation: fadeUp 1s 0.4s ease forwards;
+      position: relative;
+    }
+
+    .logo::after {
+      content: '';
+      display: block;
+      width: 40%; height: 1px;
+      margin: 1.2rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--jade-light), transparent);
+      opacity: 0.6;
+    }
+
+    /* ── TAGLINE ── */
+    .tagline {
+      margin-top: 2rem;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-weight: 200;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(245,237,224,0.5);
+      opacity: 0; animation: fadeUp 1s 0.6s ease forwards;
+    }
+
+    /* ── STATEMENT ── */
+    .statement {
+      margin-top: 3rem;
+      max-width: 560px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.6;
+      color: rgba(245,237,224,0.75);
+      opacity: 0; animation: fadeUp 1s 0.8s ease forwards;
+    }
+
+    .statement em {
+      font-style: normal;
+      color: var(--gold-light);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      margin: 2.5rem auto;
+      display: flex; align-items: center; gap: 1rem;
+      width: min(400px, 90%);
+      opacity: 0; animation: fadeUp 1s 1s ease forwards;
+    }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3)); }
+    .divider-line:last-child { background: linear-gradient(270deg, transparent, rgba(201,168,76,0.3)); }
+    .divider-glyph { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.3em; }
+
+    /* ── FORM ── */
+    .waitlist {
+      opacity: 0; animation: fadeUp 1s 1.1s ease forwards;
+      width: min(440px, 90%);
+    }
+
+    .waitlist-label {
+      font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(245,237,224,0.35); margin-bottom: 1rem;
+      display: block;
+    }
+
+    .form-row {
+      display: flex; gap: 0;
+      border: 1px solid rgba(201,168,76,0.2);
+      background: rgba(10,10,15,0.6);
+      backdrop-filter: blur(10px);
+      transition: border-color 0.3s ease;
+    }
+    .form-row:focus-within { border-color: rgba(201,168,76,0.5); }
+
+    .form-input {
+      flex: 1; background: none; border: none; outline: none;
+      padding: 1rem 1.2rem;
+      font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 300;
+      color: var(--sand); letter-spacing: 0.05em;
+    }
+    .form-input::placeholder { color: rgba(245,237,224,0.25); }
+
+    .form-btn {
+      background: linear-gradient(135deg, var(--jade) 0%, var(--jade-light) 100%);
+      border: none; cursor: pointer;
+      padding: 0 1.5rem;
+      font-family: 'Outfit', sans-serif; font-size: 0.7rem; font-weight: 400;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--sand);
+      transition: opacity 0.3s ease, background 0.3s ease;
+      white-space: nowrap;
+    }
+    .form-btn:hover { opacity: 0.85; background: linear-gradient(135deg, var(--jade-light), var(--gold)); }
+
+    .form-note {
+      margin-top: 0.8rem;
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      color: rgba(245,237,224,0.2);
+    }
+
+    .success-msg {
+      display: none;
+      padding: 1rem;
+      border: 1px solid rgba(45,106,79,0.4);
+      background: rgba(45,106,79,0.08);
+      font-size: 0.85rem; color: var(--jade-light);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── COMING SOON BADGE ── */
+    .badge {
+      margin-top: 3rem;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid rgba(201,168,76,0.15);
+      background: rgba(201,168,76,0.04);
+      font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: rgba(201,168,76,0.5);
+      opacity: 0; animation: fadeUp 1s 1.2s ease forwards;
+    }
+    .badge-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--jade-light);
+      animation: pulse 2s infinite;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(245,237,224,0.15);
+      opacity: 0; animation: fadeUp 1s 1.4s ease forwards;
+      white-space: nowrap;
+    }
+
+    /* ── CORNER ORNAMENTS ── */
+    .corner {
+      position: fixed;
+      width: 40px; height: 40px;
+      opacity: 0.2;
+    }
+    .corner-tl { top: 1.5rem; left: 1.5rem; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+    .corner-tr { top: 1.5rem; right: 1.5rem; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+    .corner-bl { bottom: 1.5rem; left: 1.5rem; border-bottom: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+    .corner-br { bottom: 1.5rem; right: 1.5rem; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .form-btn { padding: 0 1rem; font-size: 0.65rem; }
+      .corner { width: 24px; height: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="glyphs"></div>
+
+  <!-- Corner ornaments -->
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <!-- Language toggle -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+    <button class="lang-btn" onclick="setLang('es')" id="btn-es">ES</button>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- Glyph mark SVG -->
+    <svg class="glyph-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="8" width="48" height="48" stroke="url(#g1)" stroke-width="1"/>
+      <rect x="16" y="16" width="32" height="32" stroke="url(#g2)" stroke-width="0.5" opacity="0.5"/>
+      <circle cx="32" cy="32" r="8" stroke="url(#g1)" stroke-width="1"/>
+      <line x1="32" y1="8" x2="32" y2="24" stroke="url(#g1)" stroke-width="0.75"/>
+      <line x1="32" y1="40" x2="32" y2="56" stroke="url(#g1)" stroke-width="0.75"/>
+      <line x1="8" y1="32" x2="24" y2="32" stroke="url(#g1)" stroke-width="0.75"/>
+      <line x1="40" y1="32" x2="56" y2="32" stroke="url(#g1)" stroke-width="0.75"/>
+      <circle cx="32" cy="32" r="2" fill="#c9a84c"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#c9a84c"/>
+          <stop offset="1" stop-color="#40916c"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#c9a84c" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#40916c" stop-opacity="0.5"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <h1 class="logo">MayabAI</h1>
+
+    <p class="tagline" id="tagline">Yucatán Peninsula</p>
+
+    <p class="statement" id="statement">
+      Generating value for the new era,<br/>
+      <em>with the legacy of this land.</em>
+    </p>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-glyph">✦</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="waitlist">
+      <span class="waitlist-label" id="waitlist-label">Join the waitlist · Únete a la lista</span>
+      <div class="form-row" id="form-row">
+        <input class="form-input" type="email" id="email-input" placeholder="your@email.com" />
+        <button class="form-btn" id="form-btn" onclick="submitForm()">
+          <span id="btn-text">Notify me</span>
+        </button>
+      </div>
+      <div class="success-msg" id="success-msg">✦ &nbsp;<span id="success-text">You're on the list. We'll be in touch.</span></div>
+      <p class="form-note" id="form-note">No spam. First access when we launch.</p>
+    </div>
+
+    <div class="badge">
+      <div class="badge-dot"></div>
+      <span id="badge-text">Coming Soon · Próximamente</span>
+    </div>
+
+  </div>
+
+  <div class="footer" id="footer">© 2025 MayabAI · Mérida, Yucatán · México</div>
+
+  <script>
+    const content = {
+      en: {
+        tagline: "Yucatán Peninsula",
+        statement: 'Generating value for the new era,<br/><em>with the legacy of this land.</em>',
+        waitlistLabel: "Join the waitlist · Únete a la lista",
+        btnText: "Notify me",
+        formNote: "No spam. First access when we launch.",
+        badgeText: "Coming Soon · Próximamente",
+        successText: "You're on the list. We'll be in touch.",
+      },
+      es: {
+        tagline: "Península de Yucatán",
+        statement: 'Generando valor para la nueva era,<br/><em>con el legado de esta tierra.</em>',
+        waitlistLabel: "Únete a la lista de espera",
+        btnText: "Avisarme",
+        formNote: "Sin spam. Acceso anticipado al lanzamiento.",
+        badgeText: "Próximamente · Coming Soon",
+        successText: "Ya estás en la lista. Te avisaremos.",
+      }
+    };
+
+    let lang = 'en';
+
+    function setLang(l) {
+      lang = l;
+      const c = content[l];
+      document.getElementById('tagline').textContent = c.tagline;
+      document.getElementById('statement').innerHTML = c.statement;
+      document.getElementById('waitlist-label').textContent = c.waitlistLabel;
+      document.getElementById('btn-text').textContent = c.btnText;
+      document.getElementById('form-note').textContent = c.formNote;
+      document.getElementById('badge-text').textContent = c.badgeText;
+      document.getElementById('success-text').textContent = c.successText;
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.getElementById('btn-es').classList.toggle('active', l === 'es');
+    }
+
+    function submitForm() {
+      const email = document.getElementById('email-input').value;
+      if (!email || !email.includes('@')) {
+        document.getElementById('email-input').style.borderBottom = '1px solid rgba(201,168,76,0.5)';
+        document.getElementById('email-input').focus();
+        return;
+      }
+      document.getElementById('form-row').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+      document.getElementById('form-note').style.display = 'none';
+    }
+
+    // Enter key support
+    document.getElementById('email-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitForm();
+    });
+  </script>
+
+</body>
+</html>
