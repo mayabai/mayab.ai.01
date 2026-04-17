@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/nucleo/:path*",
+      "destination": "https://nucleo-proposal.vercel.app/nucleo/:path*"
+    },
+    {
       "source": "/oxygen/:segment*",
       "destination": "https://nucleo-brokers.vercel.app/oxygen/:segment*"
     },
